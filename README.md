@@ -17,6 +17,7 @@ here, sandbox keys only move sandbox money.
     python worker.py batch.csv --dry-run
     python worker.py batch.csv
 
-A batch line is `name,iban_or_address,amount_minor`. A transfer above the partner's limit
-comes back as `held`: approve it in the partner console (https://api.adavori.com/console) or
-ask the payments-ops agent (https://ops-ai.adavori.com/mcp) to.
+A batch line is `name,iban_or_address,amount_minor`; lines starting with `#` are skipped.
+A transfer above the partner's limit comes back as `held`: approve it in the partner console
+(https://api.adavori.com/console) or ask the payments-ops agent
+(https://ops-ai.adavori.com/mcp) to.

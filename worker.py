@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import hashlib
 import os
 import sys
 
@@ -43,12 +44,18 @@ def main() -> int:
     account = source_account()
     held = 0
     with open(args.batch, newline="") as handle:
-        for name, destination, amount in csv.reader(handle):
+        for line in csv.reader(handle):
+            if not line or line[0].startswith("#"):
+                continue
+            name, destination, amount = line
             if args.dry_run:
                 print(f"would pay {amount} from {account} to {destination}")
                 continue
             body = {"from_account": account, "to": payee(name, destination), "amount_minor": int(amount)}
-            made = session.post(f"{API}/transfers", json=body, timeout=30)
+            # Same key for the same batch line, so rerunning a batch that died halfway
+            # does not pay anyone twice.
+            key = hashlib.sha256(f"{args.batch}|{name}|{destination}|{amount}".encode()).hexdigest()
+            made = session.post(f"{API}/transfers", json=body, headers={"Idempotency-Key": key}, timeout=30)
             made.raise_for_status()
             transfer = made.json()
             held += transfer["status"] == "held"
